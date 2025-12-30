@@ -1,0 +1,990 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Erich's 2025 Strategic Analytics</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <!-- Google Fonts -->
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=JetBrains+Mono:wght@400;700&family=Noto+Sans+TC:wght@300;500;700;900&display=swap');
+        
+        :root {
+            --color-bg-start: #0f172a;
+            --color-bg-end: #020617;
+        }
+
+        body {
+            font-family: 'Noto Sans TC', sans-serif;
+            background: radial-gradient(circle at 50% 0%, #1e293b 0%, #020617 80%);
+            color: #f8fafc;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        
+        .font-mono {
+            font-family: 'JetBrains+Mono', monospace;
+        }
+
+        /* Special Title Font - Dela Gothic One */
+        .font-title {
+            font-family: 'Dela Gothic One', cursive;
+            letter-spacing: 0.05em;
+        }
+
+        /* Base Glass Panel */
+        .glass-panel {
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+        }
+
+        /* 1. KPI Gradient Backgrounds */
+        .bg-gradient-career {
+            background: linear-gradient(145deg, rgba(245, 158, 11, 0.15) 0%, rgba(15, 23, 42, 0.8) 40%, rgba(2, 6, 23, 0.95) 100%);
+            border-top: 1px solid rgba(251, 191, 36, 0.3);
+        }
+        .bg-gradient-health {
+            background: linear-gradient(145deg, rgba(244, 63, 94, 0.15) 0%, rgba(15, 23, 42, 0.8) 40%, rgba(2, 6, 23, 0.95) 100%);
+            border-top: 1px solid rgba(251, 113, 133, 0.3);
+        }
+        .bg-gradient-family {
+            background: linear-gradient(145deg, rgba(34, 211, 238, 0.15) 0%, rgba(15, 23, 42, 0.8) 40%, rgba(2, 6, 23, 0.95) 100%);
+            border-top: 1px solid rgba(56, 189, 248, 0.3);
+        }
+
+        /* 2. Chart Deep Backgrounds */
+        .bg-gradient-chart {
+            background: linear-gradient(180deg, rgba(15, 23, 42, 0.6) 0%, rgba(2, 6, 23, 0.9) 100%);
+            box-shadow: inset 0 0 30px rgba(0,0,0,0.6); 
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+
+        /* 3. Insight Aurora Background */
+        .bg-gradient-insight {
+            background: radial-gradient(circle at 0% 0%, rgba(16, 185, 129, 0.15), transparent 60%),
+                        radial-gradient(circle at 100% 100%, rgba(14, 165, 233, 0.1), transparent 60%),
+                        linear-gradient(180deg, rgba(15, 23, 42, 0.95), rgba(2, 6, 23, 0.98));
+            border: 1px solid rgba(52, 211, 153, 0.2);
+        }
+
+        /* Gradient Text */
+        .text-gradient-gold {
+            background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 50%, #d97706 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 20px rgba(251, 191, 36, 0.3);
+        }
+        .text-gradient-rose {
+            background: linear-gradient(135deg, #fb7185 0%, #f43f5e 50%, #e11d48 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 20px rgba(244, 63, 94, 0.3);
+        }
+        .text-gradient-cyan {
+            background: linear-gradient(135deg, #22d3ee 0%, #06b6d4 50%, #0891b2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 20px rgba(34, 211, 238, 0.3);
+        }
+
+        .chart-container { position: relative; height: 250px; width: 100%; }
+        
+        /* Status Badges */
+        .status-badge {
+            display: inline-flex; align-items: center; padding: 0.3rem 0.9rem;
+            border-radius: 9999px; font-size: 0.75rem; font-weight: 800;
+            letter-spacing: 0.05em; text-shadow: 0 1px 2px rgba(0,0,0,0.5);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3); transition: all 0.3s;
+            white-space: nowrap;
+        }
+        .badge-glory { background: linear-gradient(90deg, #b45309 0%, #d97706 100%); border: 1px solid rgba(251, 191, 36, 0.6); color: #fffbeb; }
+        .badge-super { background: linear-gradient(90deg, #be123c 0%, #e11d48 100%); border: 1px solid rgba(251, 113, 133, 0.6); color: #fff1f2; }
+        .badge-perfect { background: linear-gradient(90deg, #0e7490 0%, #0891b2 100%); border: 1px solid rgba(34, 211, 238, 0.6); color: #ecfeff; }
+        .badge-missed { background: linear-gradient(90deg, #7f1d1d 0%, #991b1b 100%); border: 1px solid rgba(239, 68, 68, 0.6); color: #fecaca; }
+
+        /* Celebration Animation */
+        @keyframes pulse-glow-gold {
+            0%, 100% { box-shadow: 0 0 20px rgba(245, 158, 11, 0.1); border-color: rgba(245, 158, 11, 0.3); }
+            50% { box-shadow: 0 0 40px rgba(245, 158, 11, 0.3); border-color: rgba(245, 158, 11, 0.8); }
+        }
+        .celebrate-gold { animation: pulse-glow-gold 3s infinite; }
+
+        /* Custom Tooltip */
+        .custom-tooltip {
+            visibility: hidden; opacity: 0; position: absolute; bottom: 120%; left: 50%;
+            transform: translateX(-50%); background: rgba(15, 23, 42, 0.95);
+            border: 1px solid #334155; color: #e2e8f0; padding: 0.75rem; border-radius: 0.75rem;
+            font-size: 0.75rem; width: 220px; z-index: 50;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.8);
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1); text-align: left; pointer-events: none;
+        }
+        .custom-tooltip::after {
+            content: ""; position: absolute; top: 100%; left: 50%; margin-left: -6px;
+            border-width: 6px; border-style: solid; border-color: #334155 transparent transparent transparent;
+        }
+        .has-tooltip:hover .custom-tooltip { visibility: visible; opacity: 1; bottom: 150%; }
+
+        /* Leaderboard Bar Animation */
+        .bar-fill { transition: width 1s ease-out; position: relative; overflow: hidden; }
+        .bar-fill::after {
+            content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+            transform: skewX(-20deg) translateX(-150%); animation: shimmer 2s infinite;
+        }
+        @keyframes shimmer { 100% { transform: skewX(-20deg) translateX(150%); } }
+
+        /* Filter Button Active State */
+        .filter-btn { transition: all 0.2s; }
+        .filter-btn:hover { background: rgba(255,255,255,0.05); }
+        .filter-btn.active {
+            background: linear-gradient(to bottom, #0ea5e9, #0284c7); border: 1px solid #7dd3fc;
+            color: white; box-shadow: 0 0 15px rgba(14, 165, 233, 0.5); text-shadow: 0 1px 2px rgba(0,0,0,0.3);
+        }
+        .filter-btn.active-missed {
+            background: linear-gradient(to bottom, #e11d48, #be123c); border: 1px solid #fda4af;
+            color: white; box-shadow: 0 0 15px rgba(225, 29, 72, 0.5); text-shadow: 0 1px 2px rgba(0,0,0,0.3);
+        }
+        .view-btn.active { background-color: #334155; color: #38bdf8; border: 1px solid #64748b; box-shadow: inset 0 2px 4px rgba(0,0,0,0.4); }
+
+        /* Table */
+        .table-header-gradient { background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%); border-bottom: 2px solid #334155; }
+        tr.hover-row:hover { background: linear-gradient(90deg, transparent 0%, rgba(56, 189, 248, 0.05) 50%, transparent 100%); }
+        
+        /* HEADER ANIMATIONS */
+        @keyframes grid-move {
+            0% { background-position: 0 0, 0 0, 0 0; }
+            100% { background-position: 40px 40px, 80px 80px, 80px 80px; }
+        }
+        
+        @keyframes glow-pulse {
+            0%, 100% { opacity: 0.4; transform: scale(1); }
+            50% { opacity: 0.8; transform: scale(1.2); }
+        }
+
+        @keyframes scanline-sweep {
+            0% { top: -10%; opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { top: 110%; opacity: 0; }
+        }
+
+        /* Enhanced Pattern Visibility */
+        .header-bg-pattern {
+            background-image: 
+                radial-gradient(rgba(16, 185, 129, 0.25) 1px, transparent 1px),
+                linear-gradient(rgba(56, 189, 248, 0.15) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(56, 189, 248, 0.15) 1px, transparent 1px);
+            background-size: 20px 20px, 40px 40px, 40px 40px;
+            mask-image: linear-gradient(to bottom, black 50%, transparent 100%);
+            -webkit-mask-image: linear-gradient(to bottom, black 50%, transparent 100%);
+            animation: grid-move 60s linear infinite;
+        }
+
+        .glow-orb-left { animation: glow-pulse 8s ease-in-out infinite alternate; }
+        .glow-orb-right { animation: glow-pulse 10s ease-in-out infinite alternate-reverse; }
+
+        .scanline-beam {
+            position: absolute;
+            left: 0; right: 0; height: 2px;
+            background: linear-gradient(90deg, transparent, rgba(16, 185, 129, 0.5), rgba(56, 189, 248, 0.8), rgba(16, 185, 129, 0.5), transparent);
+            box-shadow: 0 0 15px rgba(56, 189, 248, 0.6);
+            animation: scanline-sweep 8s linear infinite;
+            z-index: 1;
+        }
+    </style>
+</head>
+<body class="min-h-screen p-4 md:p-8 pb-20">
+
+    <div class="max-w-7xl mx-auto space-y-8 relative">
+        
+        <!-- HEADER SECTION (Unified Block for Mobile & Tablet) -->
+        <!-- Adjusted min-h to match the balanced image size -->
+        <header class="relative flex flex-col lg:flex-row justify-between items-end border-b border-white/10 pt-12 pb-0 z-10 rounded-t-3xl min-h-[280px] lg:min-h-[420px]">
+            
+            <!-- Custom Bottom Border (Overlays Image) -->
+            <!-- z-20 puts it above image (z-0) -->
+            <div class="absolute bottom-0 left-0 w-full h-[1px] bg-white/20 z-20 shadow-[0_0_15px_rgba(255,255,255,0.4)]"></div>
+
+            <!-- BACKGROUND DECORATIONS (ANIMATED) -->
+            <!-- Overflow hidden container for background only -->
+            <div class="absolute inset-0 z-0 overflow-hidden rounded-t-3xl">
+                <div class="absolute inset-0 header-bg-pattern pointer-events-none"></div>
+                <!-- Animated Glow Orb Left -->
+                <div class="absolute -top-20 -left-20 w-96 h-96 bg-emerald-500/40 rounded-full blur-[80px] pointer-events-none glow-orb-left"></div>
+                <!-- Animated Glow Orb Right -->
+                <div class="absolute top-10 right-1/3 w-64 h-64 bg-sky-600/40 rounded-full blur-[60px] pointer-events-none glow-orb-right"></div>
+                <!-- Scanning Line -->
+                <div class="scanline-beam"></div>
+            </div>
+            
+            <!-- LEFT SIDE: TITLE & INFO -->
+            <div class="flex-grow pl-2 md:pl-0 w-full lg:w-auto pb-6 relative z-20">
+                <div class="flex items-center gap-3 mb-3">
+                    <span class="px-3 py-1 bg-emerald-950/80 text-emerald-400 rounded-full text-xs font-mono border border-emerald-500/30 shadow-inner flex items-center gap-2 backdrop-blur-sm">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                        狀態：年度數據分析
+                    </span>
+                </div>
+                <!-- Title with Dela Gothic One - Reduced size for mobile -->
+                <h1 class="font-title text-2xl sm:text-3xl md:text-6xl text-white drop-shadow-md leading-tight mb-3">
+                    2025 目標覆盤
+                </h1>
+                <p class="text-slate-400 flex flex-wrap items-center gap-2 font-medium text-sm md:text-lg">
+                    <span class="text-white font-bold text-xl">Erich Lin</span>
+                    <span class="text-slate-600">|</span> 
+                    投射者策略: <span class="text-emerald-400 font-bold" title="Wait for Invitation">精準導航</span>
+                </p>
+            </div>
+            
+            <!-- RIGHT SIDE: IMAGE + PROGRESS BAR -->
+            <!-- Absolute on mobile/tablet (lg) to merge with top block, Static on Desktop (lg+) -->
+            <!-- Adjusted height container for balanced image -->
+            <div class="absolute bottom-0 right-0 lg:static w-auto mt-0 flex justify-end items-end h-[280px] md:h-[420px]">
+                
+                <!-- BUST AVATAR -->
+                <!-- [CRITICAL] AVATAR PROPORTIONS - RESTORED TO LARGE -->
+                <!-- Settings: h-64 (Mobile 256px) / h-80 (Tablet 320px) / h-[28rem] Desktop (~450px) -->
+                <!-- 目前的這些比例，未來不要更改。 -->
+                <!-- z-0 to stay behind the border line -->
+                <div class="absolute bottom-0 right-0 z-0 pointer-events-none mr-[-10px] mb-[-1px]">
+                    <img src="https://github.com/shockingws/enc/blob/main/Erich.png?raw=true" 
+                         alt="Erich Lin" 
+                         class="h-64 md:h-80 lg:h-[28rem] w-auto object-cover object-bottom filter drop-shadow-[0_-5px_20px_rgba(0,0,0,0.5)] transform origin-bottom">
+                </div>
+
+                <!-- PROGRESS BAR OVERLAY -->
+                <!-- Z-Index 30 to sit ON TOP of image -->
+                <div class="relative z-30 text-right pb-4 md:pb-6 pr-2 md:pr-10 w-auto p-2 md:p-4 rounded-xl mb-1 md:mb-2 backdrop-blur-[2px] bg-gradient-to-l from-slate-900/90 via-slate-900/60 to-transparent border border-white/5">
+                    <p class="text-white text-xs md:text-sm mb-1 md:mb-2 font-bold tracking-wide text-shadow shadow-black inline-block md:block">加權執行完成率</p>
+                    <div class="flex items-center justify-end gap-2 md:gap-4">
+                        <div class="h-2 w-20 md:h-4 md:w-48 bg-slate-900/80 rounded-full overflow-hidden border border-slate-500 shadow-xl backdrop-blur-sm">
+                            <div class="h-full bg-gradient-to-r from-emerald-400 via-teal-400 to-sky-400 shadow-[0_0_15px_rgba(20,184,166,0.8)]" style="width: 74%"></div>
+                        </div>
+                        <span class="text-3xl md:text-5xl font-bold font-mono text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.9)]">74<span class="text-lg md:text-2xl text-slate-300 align-top">%</span></span>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- KPI GRID -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 relative z-10 mt-8">
+            <!-- Card 1: MDRT (Gold Gradient) -->
+            <div class="glass-panel bg-gradient-career p-6 rounded-2xl hover:-translate-y-1 transition duration-300 relative overflow-hidden group celebrate-gold">
+                <div class="absolute -right-6 -top-6 p-4 opacity-10 group-hover:opacity-20 transition duration-500">
+                    <i class="ph ph-crown text-9xl text-amber-400 transform rotate-12 drop-shadow-[0_0_20px_rgba(251,191,36,0.8)]"></i>
+                </div>
+                
+                <div class="flex justify-between items-start mb-6 relative z-10">
+                    <div class="p-3 bg-black/40 rounded-xl text-amber-400 border border-amber-500/30 shadow-lg backdrop-blur-sm">
+                        <i class="ph ph-briefcase text-3xl"></i>
+                    </div>
+                    <span class="status-badge badge-glory shadow-lg">榮耀達成</span>
+                </div>
+                <h3 class="text-amber-200/90 text-lg font-black uppercase tracking-widest mb-1 relative z-10 drop-shadow-md">事業里程碑</h3>
+                <div class="flex items-baseline gap-2 relative z-10">
+                    <span class="text-3xl font-bold font-mono text-gradient-gold drop-shadow-sm">達成第七次MDRT</span>
+                </div>
+                <div class="mt-5 w-full bg-black/40 h-2 rounded-full overflow-hidden relative z-10 border border-white/5 shadow-inner">
+                    <div class="bg-gradient-to-r from-amber-300 via-yellow-400 to-orange-500 h-full rounded-full shadow-[0_0_15px_rgba(251,191,36,0.8)]" style="width: 100%"></div>
+                </div>
+            </div>
+
+            <!-- Card 2: Health (Rose Gradient) -->
+            <div class="glass-panel bg-gradient-health p-6 rounded-2xl hover:-translate-y-1 transition duration-300 relative overflow-hidden group">
+                <div class="absolute -right-6 -top-6 p-4 opacity-10 group-hover:opacity-20 transition duration-500">
+                    <i class="ph ph-person-simple-run text-9xl text-rose-400 transform rotate-12 drop-shadow-[0_0_20px_rgba(244,63,94,0.8)]"></i>
+                </div>
+
+                <div class="flex justify-between items-start mb-6 relative z-10">
+                    <div class="p-3 bg-black/40 rounded-xl text-rose-400 border border-rose-500/30 shadow-lg backdrop-blur-sm">
+                        <i class="ph ph-heartbeat text-3xl"></i>
+                    </div>
+                    <span class="status-badge badge-super shadow-lg">121% 達標</span>
+                </div>
+                <h3 class="text-rose-200/90 text-lg font-black uppercase tracking-widest mb-1 relative z-10 drop-shadow-md">健康積分</h3>
+                <div class="flex items-baseline gap-2 relative z-10">
+                    <span class="text-3xl font-bold font-mono text-gradient-rose drop-shadow-sm">195 Pts</span>
+                    <span class="text-sm text-rose-200/50 font-mono">/ 160</span>
+                </div>
+                <div class="mt-5 w-full bg-black/40 h-2 rounded-full overflow-hidden relative z-10 border border-white/5 shadow-inner">
+                    <div class="bg-gradient-to-r from-rose-400 via-pink-500 to-rose-600 h-full rounded-full shadow-[0_0_15px_rgba(244,63,94,0.6)]" style="width: 100%"></div>
+                </div>
+            </div>
+
+            <!-- Card 3: Social (Cyan Gradient) -->
+            <div class="glass-panel bg-gradient-family p-6 rounded-2xl hover:-translate-y-1 transition duration-300 relative overflow-hidden group">
+                <div class="absolute -right-6 -top-6 p-4 opacity-10 group-hover:opacity-20 transition duration-500">
+                    <i class="ph ph-users-three text-9xl text-cyan-400 transform rotate-12 drop-shadow-[0_0_20px_rgba(34,211,238,0.8)]"></i>
+                </div>
+
+                <div class="flex justify-between items-start mb-6 relative z-10">
+                    <div class="p-3 bg-black/40 rounded-xl text-cyan-400 border border-cyan-500/30 shadow-lg backdrop-blur-sm">
+                        <i class="ph ph-house text-3xl"></i>
+                    </div>
+                    <span class="status-badge badge-perfect shadow-lg">完美達標</span>
+                </div>
+                <h3 class="text-cyan-200/90 text-lg font-black uppercase tracking-widest mb-1 relative z-10 drop-shadow-md">家庭與人脈</h3>
+                <div class="flex items-baseline gap-2 relative z-10">
+                    <span class="text-3xl font-bold font-mono text-gradient-cyan drop-shadow-sm">全部完成</span>
+                </div>
+                <div class="mt-5 w-full bg-black/40 h-2 rounded-full overflow-hidden relative z-10 border border-white/5 shadow-inner">
+                    <div class="bg-gradient-to-r from-cyan-400 via-sky-500 to-blue-500 h-full rounded-full shadow-[0_0_15px_rgba(34,211,238,0.6)]" style="width: 100%"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- STRATEGIC REVIEW SECTION -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 relative z-10">
+            <!-- Career Review -->
+            <div class="glass-panel rounded-2xl p-6 border-l-4 border-amber-500 bg-gradient-to-br from-slate-900 via-slate-900 to-amber-950/20">
+                <h3 class="text-xl font-bold mb-4 flex items-center gap-3 text-amber-400">
+                    <i class="ph ph-briefcase text-2xl"></i>
+                    事業覆盤與建議 (Career)
+                </h3>
+                <div class="space-y-4">
+                    <div class="p-4 bg-black/30 rounded-xl border border-white/5 shadow-inner">
+                        <h4 class="text-sm font-bold text-amber-200 mb-2 flex items-center gap-2">
+                            <i class="ph ph-chart-line-up text-emerald-400"></i> 成效分析
+                        </h4>
+                        <p class="text-sm text-slate-300 leading-relaxed text-justify">
+                            MDRT 連續 7 年達成證明了您在保險本業的專業權威 (Authority) 已不可撼動。創作類目標（像素/桌遊）的未達成，反映出應更聚焦於高回報項目。
+                        </p>
+                    </div>
+                    <div class="p-4 bg-amber-900/10 rounded-xl border border-amber-500/20 shadow-inner">
+                        <h4 class="text-sm font-bold text-amber-400 mb-2 flex items-center gap-2">
+                            <i class="ph ph-lightbulb text-amber-400"></i> 2026 戰略建議
+                        </h4>
+                        <ul class="text-sm text-slate-300 space-y-3 pl-2">
+                            <li class="flex items-start gap-2">
+                                <i class="ph ph-caret-right text-amber-500 mt-1"></i>
+                                <span><strong class="text-white">深耕專業硬實力：</strong> 提高 <span class="text-amber-200 font-bold border-b border-amber-500/30">房地產與信託</span> 等專業能力，為高資產客戶提供不可替代的加值服務。</span>
+                            </li>
+                            <li class="flex items-start gap-2">
+                                <i class="ph ph-caret-right text-amber-500 mt-1"></i>
+                                <span><strong class="text-white">軟實力加分：</strong> 將塔羅諮詢與生命靈數定位為 <span class="text-purple-300 font-bold">「加分服務」</span>，在建立信任後提供獨特的情緒價值。</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Learning Review -->
+            <div class="glass-panel rounded-2xl p-6 border-l-4 border-cyan-500 bg-gradient-to-br from-slate-900 via-slate-900 to-cyan-950/20">
+                <h3 class="text-xl font-bold mb-4 flex items-center gap-3 text-cyan-400">
+                    <i class="ph ph-graduation-cap text-2xl"></i>
+                    學習覆盤與建議 (Learning)
+                </h3>
+                <div class="space-y-4">
+                    <div class="p-4 bg-black/30 rounded-xl border border-white/5 shadow-inner">
+                        <h4 class="text-sm font-bold text-cyan-200 mb-2 flex items-center gap-2">
+                            <i class="ph ph-hourglass-medium text-amber-400"></i> 成效分析
+                        </h4>
+                        <p class="text-sm text-slate-300 leading-relaxed text-justify">
+                            信託證照的推遲是為了更周全的準備，而非放棄。這是連結高資產客戶的關鍵拼圖。
+                        </p>
+                    </div>
+                    <div class="p-4 bg-cyan-900/10 rounded-xl border border-cyan-500/20 shadow-inner">
+                        <h4 class="text-sm font-bold text-cyan-400 mb-2 flex items-center gap-2">
+                            <i class="ph ph-rocket-launch text-cyan-400"></i> 2026 戰略建議
+                        </h4>
+                        <ul class="text-sm text-slate-300 space-y-3 pl-2">
+                            <li class="flex items-start gap-2">
+                                <i class="ph ph-caret-right text-cyan-500 mt-1"></i>
+                                <span><strong class="text-white">證照勢在必行：</strong> 信託證照對於未來服務 <span class="text-cyan-200 font-bold border-b border-cyan-500/30">高資產族群</span> 是極重要的一環，2026 務必優先拿下。</span>
+                            </li>
+                            <li class="flex items-start gap-2">
+                                <i class="ph ph-caret-right text-cyan-500 mt-1"></i>
+                                <span><strong class="text-white">專案導向學習：</strong> 線上課程應轉為「解決問題導向」，直接應用於 <span class="text-sky-300 font-bold">生活與事業</span> 的具體難題，提升學習轉化率。</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ADVANCED ANALYTICS SECTION (Deep Recessed Charts) -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 relative z-10">
+            <!-- Chart 1: Life Balance (Radar) -->
+            <div class="glass-panel bg-gradient-chart rounded-2xl p-6 flex flex-col items-center">
+                <div class="w-full flex justify-between items-center mb-6">
+                    <h2 class="text-lg font-bold text-white flex items-center gap-2">
+                        <i class="ph ph-chart-polar text-sky-400"></i>
+                        生命平衡雷達
+                    </h2>
+                    <div class="relative has-tooltip cursor-help">
+                        <div class="p-1.5 bg-slate-800 rounded-full hover:bg-slate-700 transition border border-white/10">
+                            <i class="ph ph-info text-slate-400 hover:text-sky-400 transition-colors"></i>
+                        </div>
+                        <div class="custom-tooltip">
+                            <strong class="block mb-2 text-sky-400 border-b border-sky-500/30 pb-1">各領域達成率分析</strong>
+                            <p class="leading-relaxed">顯示六大核心領域的目標完成百分比。<br>家庭、健康與<span class="text-indigo-400 font-bold">心靈</span>達到滿分，顯示生活基石穩固。</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="chart-container">
+                    <canvas id="radarChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Chart 2: Goal Nature (Doughnut) -->
+            <div class="glass-panel bg-gradient-chart rounded-2xl p-6 flex flex-col items-center">
+                <div class="w-full flex justify-between items-center mb-6">
+                    <h2 class="text-lg font-bold text-white flex items-center gap-2">
+                        <i class="ph ph-chart-pie-slice text-amber-400"></i>
+                        目標性質分佈
+                    </h2>
+                    <div class="relative has-tooltip cursor-help">
+                        <div class="p-1.5 bg-slate-800 rounded-full hover:bg-slate-700 transition border border-white/10">
+                            <i class="ph ph-info text-slate-400 hover:text-amber-400 transition-colors"></i>
+                        </div>
+                        <div class="custom-tooltip">
+                            <strong class="block mb-2 text-amber-400 border-b border-amber-500/30 pb-1">能量分配類型</strong>
+                            <ul class="space-y-1.5">
+                                <li class="flex items-center gap-2"><span class="w-2 h-2 bg-amber-400 rounded-full"></span> 實現類：單次專案 (MDRT)</li>
+                                <li class="flex items-center gap-2"><span class="w-2 h-2 bg-emerald-400 rounded-full"></span> 習慣類：長期系統 (閱讀)</li>
+                                <li class="flex items-center gap-2"><span class="w-2 h-2 bg-pink-400 rounded-full"></span> 體驗類：生活享受 (旅遊)</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                <div class="chart-container flex items-center justify-center relative">
+                    <canvas id="doughnutChart"></canvas>
+                    <!-- Center Text -->
+                    <div class="absolute inset-0 flex items-center justify-center pointer-events-none flex-col">
+                        <span class="text-[10px] text-slate-400 font-bold tracking-[0.2em] uppercase">Total</span>
+                        <span class="text-4xl font-bold text-white font-mono drop-shadow-md">19</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Chart 3: Category Performance (HTML Leaderboard) -->
+            <div class="glass-panel bg-gradient-chart rounded-2xl p-6 flex flex-col">
+                <div class="w-full flex justify-between items-center mb-6">
+                    <h2 class="text-lg font-bold text-white flex items-center gap-2">
+                        <i class="ph ph-chart-bar-horizontal text-purple-400"></i>
+                        領域達成排行
+                    </h2>
+                    <div class="relative has-tooltip cursor-help">
+                        <div class="p-1.5 bg-slate-800 rounded-full hover:bg-slate-700 transition border border-white/10">
+                            <i class="ph ph-info text-slate-400 hover:text-purple-400 transition-colors"></i>
+                        </div>
+                        <div class="custom-tooltip">
+                            <strong class="block mb-2 text-purple-400 border-b border-purple-500/30 pb-1">加權達成數</strong>
+                            <p class="leading-relaxed">計算各領域已完成的目標數量。<br>家庭領域以 <span class="text-white font-bold">4 項全數達成</span> 位居第一，是今年的最大亮點。</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- HTML Leaderboard Container -->
+                <div class="flex-grow flex flex-col justify-center space-y-4" id="leaderboardContainer">
+                    <!-- Javascript will inject bars here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- INSIGHT BOX (FIXED VISIBILITY & RESIZED ICONS) -->
+        <div class="glass-panel bg-gradient-insight rounded-2xl p-8 relative overflow-visible z-10">
+            <div class="absolute left-0 top-0 bottom-0 w-1 bg-gradient-to-b from-emerald-400 to-sky-500 shadow-[0_0_10px_rgba(16,185,129,0.5)]"></div>
+            
+            <h3 class="text-xl font-bold mb-8 flex items-center gap-3 text-emerald-400 drop-shadow-sm">
+                <i class="ph ph-sparkle-fill text-2xl"></i>
+                AI 年度總結 (Final Summary)
+            </h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-10 md:gap-8 text-sm text-slate-300 leading-relaxed overflow-visible">
+                <!-- Energy Flow Box with 3D Lightning -->
+                <div class="bg-black/20 p-6 rounded-2xl border border-white/5 backdrop-blur-sm relative overflow-visible group hover:-translate-y-1 transition-all duration-300">
+                    <!-- 3D Breaking Frame Image: Lightning (RESIZED TO w-20 h-20) -->
+                    <img src="https://github.com/shockingws/enc/blob/main/icon_lighting.png?raw=true" 
+                         alt="Lightning" 
+                         class="absolute -top-8 -right-6 w-20 h-20 object-contain z-50 drop-shadow-[0_4px_15px_rgba(251,191,36,0.6)] transform rotate-[15deg] group-hover:scale-110 transition duration-300 pointer-events-none">
+                    
+                    <div class="relative z-10">
+                        <strong class="text-emerald-100 block mb-3 text-lg font-bold">
+                            能量流向分析
+                        </strong>
+                        <p>
+                            數據顯示您在<span class="text-amber-400 font-bold">實現類 (53%)</span> 與 <span class="text-emerald-400 font-bold">習慣類 (32%)</span> 取得了極佳的平衡。這代表您不僅能「攻城略地 (MDRT)」，也能「深耕細作 (閱讀/運動)」，是典型的 Lifehacker 雙軌策略。
+                        </p>
+                    </div>
+                </div>
+                <!-- Energy Supply Box with 3D Battery -->
+                <div class="bg-black/20 p-6 rounded-2xl border border-white/5 backdrop-blur-sm relative overflow-visible group hover:-translate-y-1 transition-all duration-300">
+                    <!-- 3D Breaking Frame Image: Battery (RESIZED TO w-20 h-20) -->
+                    <img src="https://github.com/shockingws/enc/blob/main/icon_battery.png?raw=true" 
+                         alt="Battery" 
+                         class="absolute -top-8 -right-6 w-20 h-20 object-contain z-50 drop-shadow-[0_4px_15px_rgba(56,189,248,0.6)] transform rotate-[-15deg] group-hover:scale-110 transition duration-300 pointer-events-none">
+
+                    <div class="relative z-10">
+                        <strong class="text-sky-100 block mb-3 text-lg font-bold">
+                            能量補給站
+                        </strong>
+                        <p>
+                            <span class="text-purple-400 font-bold">休閒</span>與<span class="text-sky-400 font-bold">社交</span>是您的能量來源（100% 達成）。這兩個領域的完美達標，為您在高壓的保險業務中提供了穩定的心理支持，是 2025 能夠持續輸出的關鍵。
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- DETAILED TABLE SECTION WITH CONTROLS -->
+        <div class="glass-panel rounded-2xl p-6 md:p-8 bg-slate-900/50 z-10 relative">
+            <!-- Controls Header -->
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 gap-6">
+                <div class="flex items-center gap-3">
+                    <div class="p-2 bg-slate-800 rounded-lg shadow-inner">
+                        <i class="ph ph-list-dashes text-xl text-slate-200"></i>
+                    </div>
+                    <h2 class="text-xl font-bold text-white">詳細執行清單</h2>
+                </div>
+
+                <!-- View & Filter Controls -->
+                <div class="flex flex-wrap items-center gap-3 w-full md:w-auto p-1.5 bg-black/40 rounded-xl border border-white/5">
+                    <!-- View Toggle -->
+                    <div class="flex bg-slate-800/50 rounded-lg p-1 border border-white/5">
+                        <button onclick="toggleView('list')" id="btn-list" class="view-btn active px-3 py-1.5 rounded-md flex items-center gap-2 text-sm text-slate-400 hover:text-white transition">
+                            <i class="ph ph-list-bullets"></i> <span class="hidden sm:inline font-medium">列表</span>
+                        </button>
+                        <button onclick="toggleView('grid')" id="btn-grid" class="view-btn px-3 py-1.5 rounded-md flex items-center gap-2 text-sm text-slate-400 hover:text-white transition">
+                            <i class="ph ph-squares-four"></i> <span class="hidden sm:inline font-medium">卡片</span>
+                        </button>
+                    </div>
+
+                    <div class="w-px h-6 bg-white/10 mx-1"></div>
+
+                    <!-- Filter Tabs -->
+                    <div class="flex overflow-x-auto gap-2 no-scrollbar px-1">
+                        <button onclick="filterGoals('all')" class="filter-btn active px-3 py-1.5 rounded-full border border-slate-700/50 text-xs font-bold text-slate-400 transition whitespace-nowrap" data-filter="all">全部</button>
+                        <button onclick="filterGoals('實現類')" class="filter-btn px-3 py-1.5 rounded-full border border-slate-700/50 text-xs font-bold text-slate-400 transition whitespace-nowrap" data-filter="實現類">實現類</button>
+                        <button onclick="filterGoals('習慣類')" class="filter-btn px-3 py-1.5 rounded-full border border-slate-700/50 text-xs font-bold text-slate-400 transition whitespace-nowrap" data-filter="習慣類">習慣類</button>
+                        <button onclick="filterGoals('體驗類')" class="filter-btn px-3 py-1.5 rounded-full border border-slate-700/50 text-xs font-bold text-slate-400 transition whitespace-nowrap" data-filter="體驗類">體驗類</button>
+                        <button onclick="filterGoals('missed')" class="filter-btn px-3 py-1.5 rounded-full border border-rose-900/30 text-xs font-bold text-rose-400/70 hover:text-rose-300 transition whitespace-nowrap" data-filter="missed">未達成</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Dynamic Content Container -->
+            <div id="goalsContainer" class="w-full">
+                <!-- Content will be injected here by JS -->
+            </div>
+        </div>
+
+        <!-- NEW: SOCIAL LINKS FOOTER (SIZE 60x60, 4 ICONS) -->
+        <footer class="mt-12 border-t border-white/10 pt-8 pb-8 flex justify-center items-center gap-8 relative z-10">
+            <!-- Link 1: EnC -->
+            <a href="https://erichlin2.notion.site/?source=copy_link" target="_blank" class="group relative block transition-all duration-300 hover:scale-110">
+                <div class="absolute -inset-2 bg-white/20 rounded-full blur-md opacity-0 group-hover:opacity-100 transition duration-300"></div>
+                <img src="https://github.com/shockingws/enc/blob/main/EnC_Logo.PNG?raw=true" alt="EnC Logo" class="w-[60px] h-[60px] rounded-full object-cover relative z-10 border border-white/20 shadow-lg cursor-pointer">
+            </a>
+            
+            <!-- Link 2: Octopoda -->
+            <a href="https://www.instagram.com/octopodacreative/" target="_blank" class="group relative block transition-all duration-300 hover:scale-110">
+                <div class="absolute -inset-2 bg-purple-500/30 rounded-full blur-md opacity-0 group-hover:opacity-100 transition duration-300"></div>
+                <img src="https://github.com/shockingws/enc/blob/main/%E5%85%AB%E8%85%95%E7%9B%AElogo.png?raw=true" alt="Octopoda Creative Logo" class="w-[60px] h-[60px] rounded-full object-cover relative z-10 border border-white/20 shadow-lg cursor-pointer">
+            </a>
+            
+            <!-- Link 3: ShockingWS -->
+            <a href="https://www.instagram.com/shockingws" target="_blank" class="group relative block transition-all duration-300 hover:scale-110">
+                <div class="absolute -inset-2 bg-pink-500/30 rounded-full blur-md opacity-0 group-hover:opacity-100 transition duration-300"></div>
+                <img src="https://github.com/shockingws/enc/blob/main/%E4%B8%8D%E8%AA%8D%E7%9C%9F%E5%B0%B1%E8%BC%B8%E4%BA%86logo.png?raw=true" alt="ShockingWS Logo" class="w-[60px] h-[60px] rounded-full object-cover relative z-10 border border-white/20 shadow-lg cursor-pointer">
+            </a>
+            
+            <!-- Link 4: Secret Kards (NEW) -->
+            <a href="https://www.instagram.com/secret_kards/" target="_blank" class="group relative block transition-all duration-300 hover:scale-110">
+                <div class="absolute -inset-2 bg-indigo-500/30 rounded-full blur-md opacity-0 group-hover:opacity-100 transition duration-300"></div>
+                <img src="https://github.com/shockingws/enc/blob/main/secretKards.jpg?raw=true" alt="Secret Kards Logo" class="w-[60px] h-[60px] rounded-full object-cover relative z-10 border border-white/20 shadow-lg cursor-pointer">
+            </a>
+        </footer>
+
+    </div>
+
+    <!-- JAVASCRIPT LOGIC -->
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            // --- CONFIG & DATA ---
+            Chart.defaults.color = '#94a3b8';
+            Chart.defaults.font.family = "'Noto Sans TC', sans-serif";
+
+            const goalsData = [
+                // --- 事業 Career (實現類) ---
+                { category: '事業', goal: 'MDRT 第七次達成', type: '實現類', note: '榮耀達成', status: '榮耀達成', color: 'text-amber-400', bg: 'bg-amber-500/10' },
+                { category: '事業', goal: '像素系列創作', type: '實現類', note: '未達成', status: '未達成', color: 'text-slate-500', bg: 'bg-slate-700/30' },
+                { category: '事業', goal: '桌遊設計 1 套', type: '實現類', note: '未達成', status: '未達成', color: 'text-slate-500', bg: 'bg-slate-700/30' },
+                
+                // --- 財務 Finance (實現類/習慣類) ---
+                { category: '財務', goal: '目標收入達成', type: '實現類', note: '財務自由基石', status: '超額達成', color: 'text-emerald-400', bg: 'bg-emerald-500/10' },
+                { category: '財務', goal: '販賣二手物品', type: '實現類', note: '賣掉 14/20 件', status: '部分達成', color: 'text-slate-400', bg: 'bg-slate-500/10' },
+                { category: '財務', goal: '投資配置/走圖習慣', type: '習慣類', note: '沒養成走圖習慣', status: '未達成', color: 'text-rose-400', bg: 'bg-rose-900/20' },
+
+                // --- 學習 Education (實現類) ---
+                { category: '學習', goal: '星座/紫微斗數進階學習', type: '實現類', note: '技能解鎖', status: '目標達成', color: 'text-cyan-400', bg: 'bg-cyan-500/10' },
+                { category: '學習', goal: '信託證照考取', type: '實現類', note: '推遲至2026', status: '推遲', color: 'text-amber-500', bg: 'bg-amber-500/10' },
+                { category: '學習', goal: '線上課程 4 堂', type: '實現類', note: '完成 2/4 堂', status: '部分達成', color: 'text-slate-400', bg: 'bg-slate-500/10' },
+
+                // --- 家庭 Family (體驗類/實現類) ---
+                { category: '家庭', goal: '咖啡廳探索', type: '體驗類', note: '每月達成', status: '目標達成', color: 'text-pink-400', bg: 'bg-pink-500/10' },
+                { category: '家庭', goal: '製作老婆生日公仔', type: '實現類', note: '驚喜成功', status: '目標達成', color: 'text-pink-400', bg: 'bg-pink-500/10' },
+                { category: '家庭', goal: '看展覽 4 場', type: '體驗類', note: '5/4 場', status: '超額達成', color: 'text-pink-400', bg: 'bg-pink-500/10' },
+                { category: '家庭', goal: '出國旅遊 2 次', type: '體驗類', note: '釜山、宿霧', status: '目標達成', color: 'text-pink-400', bg: 'bg-pink-500/10' },
+
+                // --- 健康 Health (習慣類) ---
+                { category: '健康', goal: 'Conquer Challenge', type: '習慣類', note: '3/2 個獎牌', status: '目標達成', color: 'text-rose-400', bg: 'bg-rose-500/10' },
+                { category: '健康', goal: '充足運動積分', type: '習慣類', note: '195/160分', status: '超額達成', color: 'text-rose-400', bg: 'bg-rose-500/10' },
+
+                // --- 休閒 Leisure (習慣類) ---
+                { category: '休閒', goal: '微縮模型塗色100隻', type: '習慣類', note: '122/100隻', status: '超額達成', color: 'text-purple-400', bg: 'bg-purple-500/10' },
+
+                // --- 社交 Social (習慣類/實現類) ---
+                { category: '社交', goal: '定聯落實', type: '習慣類', note: '620/450分', status: '超額達成', color: 'text-sky-400', bg: 'bg-sky-500/10' },
+                { category: '社交', goal: '認識新朋友', type: '實現類', note: '拓展圈子 39/30分', status: '超額達成', color: 'text-sky-400', bg: 'bg-sky-500/10' },
+                
+                // --- 心靈 Spirit (習慣類) ---
+                { category: '心靈', goal: '閱讀 8 本書', type: '習慣類', note: '完讀 12/8 本', status: '超額達成', color: 'text-indigo-400', bg: 'bg-indigo-500/10' },
+            ];
+
+            // --- GLOBAL STATE ---
+            let currentView = 'list';
+            let currentFilter = 'all';
+
+            // --- ICON HELPER FUNCTION ---
+            function getCategoryIcon(category) {
+                const iconMap = {
+                    '事業': 'ph-briefcase',
+                    '財務': 'ph-coins',
+                    '家庭': 'ph-house-line',
+                    '健康': 'ph-heartbeat',
+                    '社交': 'ph-users',
+                    '學習': 'ph-graduation-cap',
+                    '休閒': 'ph-paint-brush-broad',
+                    '心靈': 'ph-book-open-text'
+                };
+                return iconMap[category] || 'ph-tag'; 
+            }
+
+            // --- FILTER & VIEW LOGIC ---
+            window.filterGoals = function(filter) {
+                currentFilter = filter;
+                
+                // Update UI buttons
+                document.querySelectorAll('.filter-btn').forEach(btn => {
+                    btn.classList.remove('active');
+                    btn.classList.remove('active-missed');
+                });
+                const activeBtn = document.querySelector(`.filter-btn[data-filter="${filter}"]`);
+                if(filter === 'missed') {
+                    activeBtn.classList.add('active-missed');
+                } else {
+                    activeBtn.classList.add('active');
+                }
+
+                renderGoals();
+            }
+
+            window.toggleView = function(view) {
+                currentView = view;
+                
+                // Update UI buttons
+                document.querySelectorAll('.view-btn').forEach(btn => btn.classList.remove('active'));
+                document.getElementById(`btn-${view}`).classList.add('active');
+
+                renderGoals();
+            }
+
+            function renderGoals() {
+                const container = document.getElementById('goalsContainer');
+                if (!container) return;
+                
+                container.innerHTML = ''; // Clear current content
+
+                // Filter data
+                const filteredData = goalsData.filter(item => {
+                    if (currentFilter === 'all') return true;
+                    if (currentFilter === 'missed') return ['未達成', '推遲', '部分達成'].includes(item.status);
+                    return item.type === currentFilter;
+                });
+
+                if (currentView === 'list') {
+                    renderListView(container, filteredData);
+                } else {
+                    renderGridView(container, filteredData);
+                }
+            }
+
+            // --- RENDER FUNCTIONS ---
+            function renderListView(container, data) {
+                // Create Table Structure with High Contrast Header
+                // Added hidden classes for mobile view to Type and Note columns
+                const tableHTML = `
+                    <div class="overflow-x-auto rounded-xl border border-white/10 shadow-2xl">
+                        <table class="w-full text-left border-collapse">
+                            <thead class="table-header-gradient">
+                                <tr class="text-slate-300 text-xs uppercase tracking-wider">
+                                    <th class="py-4 px-3 md:px-6 font-bold text-shadow">領域</th>
+                                    <th class="py-4 px-3 md:px-6 font-bold text-shadow">目標項目</th>
+                                    <th class="py-4 px-3 md:px-6 font-bold text-shadow hidden md:table-cell">性質</th>
+                                    <th class="py-4 px-3 md:px-6 font-bold text-shadow hidden md:table-cell">結果/備註</th>
+                                    <th class="py-4 px-3 md:px-6 font-bold text-right text-shadow">狀態</th>
+                                </tr>
+                            </thead>
+                            <tbody class="text-sm divide-y divide-white/5 bg-slate-900/60" id="tableBody">
+                            </tbody>
+                        </table>
+                    </div>
+                `;
+                container.innerHTML = tableHTML;
+                const tableBody = document.getElementById('tableBody');
+
+                if(data.length === 0) {
+                    tableBody.innerHTML = `<tr><td colspan="5" class="py-12 text-center text-slate-500 font-mono">沒有符合條件的項目 // No Data</td></tr>`;
+                    return;
+                }
+
+                data.forEach(item => {
+                    const row = document.createElement('tr');
+                    row.className = 'hover-row transition duration-200';
+                    
+                    let icon = '<i class="ph ph-check-circle text-emerald-500 text-lg"></i>';
+                    if (item.status === '未達成') icon = '<i class="ph ph-x-circle text-rose-500 text-lg drop-shadow-[0_0_5px_rgba(244,63,94,0.5)]"></i>';
+                    if (item.status === '推遲') icon = '<i class="ph ph-arrow-circle-right text-amber-500 text-lg"></i>';
+                    if (item.status === '部分達成') icon = '<i class="ph ph-circle-half text-slate-400 text-lg"></i>';
+                    if (item.status === '榮耀達成') icon = '<i class="ph ph-crown text-amber-400 text-lg drop-shadow-[0_0_5px_rgba(251,191,36,0.8)]"></i>';
+                    if (item.status === '超額達成') icon = '<i class="ph ph-star text-rose-400 text-lg drop-shadow-[0_0_5px_rgba(244,63,94,0.8)]"></i>';
+
+                    let typeBadgeClass = 'bg-slate-800 text-slate-400 border border-slate-700';
+                    if(item.type === '實現類') typeBadgeClass = 'bg-amber-950/40 text-amber-400 border border-amber-500/30';
+                    if(item.type === '習慣類') typeBadgeClass = 'bg-emerald-950/40 text-emerald-400 border border-emerald-500/30';
+                    if(item.type === '體驗類') typeBadgeClass = 'bg-pink-950/40 text-pink-400 border border-pink-500/30';
+
+                    let noteClass = 'text-slate-400 font-medium';
+                    if (item.status === '未達成') noteClass = 'text-rose-400 font-bold drop-shadow-sm';
+
+                    let badgeStyle = `${item.bg} ${item.color} status-badge shadow-sm border border-white/5`;
+                    if (item.status === '未達成') badgeStyle = 'badge-missed status-badge text-xs shadow-[0_0_8px_rgba(239,68,68,0.2)]';
+                    else if (item.status === '榮耀達成') badgeStyle = 'badge-glory status-badge text-xs';
+                    else if (item.status === '超額達成') badgeStyle = 'badge-super status-badge text-xs';
+                    else if (item.status === '完美達標' || item.status === '全部完成') badgeStyle = 'badge-perfect status-badge text-xs';
+
+                    const catIconClass = getCategoryIcon(item.category);
+
+                    // Modified row HTML to hide columns on mobile
+                    row.innerHTML = `
+                        <td class="py-4 px-3 md:px-6">
+                            <div class="flex items-center gap-2 md:gap-3">
+                                <div class="p-1.5 rounded-md bg-slate-800/80 text-slate-400 border border-slate-700/50">
+                                    <i class="ph ${catIconClass} text-base md:text-lg"></i>
+                                </div>
+                                <span class="font-bold text-xs md:text-sm text-slate-300 whitespace-nowrap">${item.category}</span>
+                            </div>
+                        </td>
+                        <td class="py-4 px-3 md:px-6 font-medium text-slate-200 flex items-center gap-2 md:gap-3">
+                            ${icon}
+                            <span class="${item.status === '未達成' ? 'text-slate-500 line-through decoration-slate-600' : 'text-white'} text-sm md:text-base">${item.goal}</span>
+                        </td>
+                        <td class="py-4 px-6 hidden md:table-cell"><span class="text-[10px] uppercase tracking-wider px-2 py-1 rounded-md ${typeBadgeClass}">${item.type}</span></td>
+                        <td class="py-4 px-6 text-sm ${noteClass} hidden md:table-cell">${item.note}</td>
+                        <td class="py-4 px-3 md:px-6 text-right">
+                            <span class="${badgeStyle}">${item.status}</span>
+                        </td>
+                    `;
+                    tableBody.appendChild(row);
+                });
+            }
+
+            function renderGridView(container, data) {
+                if(data.length === 0) {
+                    container.innerHTML = `<div class="py-12 text-center text-slate-500 w-full font-mono">沒有符合條件的項目 // No Data</div>`;
+                    return;
+                }
+
+                const grid = document.createElement('div');
+                grid.className = 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5';
+
+                data.forEach(item => {
+                    const card = document.createElement('div');
+                    card.className = 'glass-panel p-6 rounded-2xl hover:bg-slate-800/80 transition duration-300 relative overflow-hidden group border-t border-white/10 hover:-translate-y-1 bg-gradient-to-br from-slate-800/20 to-slate-900/80';
+                    
+                    const catIconClass = getCategoryIcon(item.category);
+                    
+                    // Status Color Logic for borders/shadows
+                    let statusColorClass = 'border-slate-600';
+                    let iconColor = 'text-slate-500';
+                    if (item.status === '榮耀達成') { statusColorClass = 'border-amber-500/50 shadow-[0_0_15px_rgba(245,158,11,0.1)]'; iconColor = 'text-amber-400'; }
+                    else if (item.status === '超額達成') { statusColorClass = 'border-rose-500/50'; iconColor = 'text-rose-400'; }
+                    else if (item.status === '目標達成' || item.status === '全部完成') { statusColorClass = 'border-emerald-500/30'; iconColor = 'text-emerald-400'; }
+                    else if (item.status === '未達成') { statusColorClass = 'border-rose-500/50 shadow-[0_0_10px_rgba(244,63,94,0.2)]'; iconColor = 'text-rose-400'; }
+
+                    let badgeStyle = `${item.bg} ${item.color} status-badge text-xs border border-white/10`;
+                    if (item.status === '未達成') badgeStyle = 'badge-missed status-badge text-xs shadow-sm';
+                    else if (item.status === '榮耀達成') badgeStyle = 'badge-glory status-badge text-xs';
+                    else if (item.status === '超額達成') badgeStyle = 'badge-super status-badge text-xs';
+                    else if (item.status === '完美達標' || item.status === '全部完成') badgeStyle = 'badge-perfect status-badge text-xs';
+                    
+                    // Note style
+                    let noteHTML = `<div class="text-xs text-slate-500 mt-3 font-medium">${item.note}</div>`;
+                    if(item.status === '未達成') noteHTML = `<div class="text-xs text-rose-400 mt-3 font-bold flex items-center gap-1"><i class="ph ph-warning"></i> ${item.note}</div>`;
+
+                    let typeColor = 'text-slate-500 border-slate-700 bg-slate-800';
+                    if(item.type === '實現類') typeColor = 'text-amber-400 border-amber-500/30 bg-amber-950/30';
+                    if(item.type === '習慣類') typeColor = 'text-emerald-400 border-emerald-500/30 bg-emerald-950/30';
+                    if(item.type === '體驗類') typeColor = 'text-pink-400 border-pink-500/30 bg-pink-950/30';
+
+                    card.innerHTML = `
+                        <div class="absolute -right-4 -top-4 opacity-5 group-hover:opacity-10 transition duration-500 rotate-12">
+                            <i class="ph ${catIconClass} text-9xl text-white"></i>
+                        </div>
+                        <div class="flex justify-between items-start mb-4 relative z-10">
+                            <div class="flex items-center gap-3">
+                                 <div class="p-2 rounded-lg bg-slate-900/80 text-slate-300 border border-white/10 shadow-inner">
+                                    <i class="ph ${catIconClass} text-xl"></i>
+                                 </div>
+                                 <span class="text-xs font-bold text-slate-400 uppercase tracking-wide">${item.category}</span>
+                            </div>
+                            <span class="${badgeStyle}">${item.status}</span>
+                        </div>
+                        <h3 class="text-lg text-white font-bold mb-1 relative z-10 leading-snug ${item.status === '未達成' ? 'text-slate-500 line-through decoration-slate-600' : ''}">${item.goal}</h3>
+                        <div class="flex justify-between items-end relative z-10 mt-auto">
+                            ${noteHTML}
+                            <span class="text-[10px] font-bold px-2 py-1 rounded-md border ${typeColor}">${item.type}</span>
+                        </div>
+                    `;
+                    grid.appendChild(card);
+                });
+                container.appendChild(grid);
+            }
+
+            // --- 2. CHART: RADAR (Life Balance) - Added Spirit ---
+            const radarCanvas = document.getElementById('radarChart');
+            if (radarCanvas) {
+                // Gradient for Radar
+                const ctx = radarCanvas.getContext('2d');
+                const gradient = ctx.createRadialGradient(
+                    radarCanvas.width / 2, radarCanvas.height / 2, 0,
+                    radarCanvas.width / 2, radarCanvas.height / 2, radarCanvas.height / 2
+                );
+                gradient.addColorStop(0, 'rgba(0, 243, 255, 0.4)'); // Center glow
+                gradient.addColorStop(1, 'rgba(168, 85, 247, 0.1)'); // Edge fade
+
+                new Chart(radarCanvas, {
+                    type: 'radar',
+                    data: {
+                        labels: ['事業', '財務', '家庭', '健康', '社交', '學習', '休閒', '心靈'],
+                        datasets: [{
+                            label: '完成度',
+                            data: [33, 50, 100, 100, 100, 50, 100, 100], 
+                            backgroundColor: gradient,
+                            borderColor: '#00f3ff',
+                            borderWidth: 2,
+                            pointBackgroundColor: '#fff',
+                            pointBorderColor: '#00f3ff',
+                            pointHoverBackgroundColor: '#00f3ff',
+                            pointHoverBorderColor: '#fff',
+                            pointRadius: 4,
+                            pointHoverRadius: 6,
+                            // Adding glow effect with shadow
+                            shadowBlur: 10,
+                            shadowColor: '#00f3ff'
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            r: {
+                                angleLines: { color: 'rgba(0, 243, 255, 0.2)' }, // Neon lines
+                                grid: { color: 'rgba(255, 255, 255, 0.05)', circular: true }, // Circular grid
+                                pointLabels: { 
+                                    color: '#e0f2fe', 
+                                    font: { size: 12, weight: 'bold', family: "'Noto Sans TC'" },
+                                    backdropColor: 'transparent'
+                                },
+                                ticks: { display: false, backdropColor: 'transparent' },
+                                suggestedMin: 0,
+                                suggestedMax: 100
+                            }
+                        },
+                        plugins: { 
+                            legend: { display: false },
+                            tooltip: {
+                                backgroundColor: 'rgba(15, 23, 42, 0.9)',
+                                titleFont: { family: "'Noto Sans TC'" },
+                                bodyFont: { family: "'JetBrains Mono'" },
+                                borderColor: 'rgba(0, 243, 255, 0.3)',
+                                borderWidth: 1,
+                                padding: 10
+                            }
+                        },
+                        elements: {
+                            line: { tension: 0.2 } // Slightly curved lines for flow effect
+                        }
+                    }
+                });
+            }
+            
+            // --- 3. CHART: DOUGHNUT (Goal Nature) ---
+            const doughnutCanvas = document.getElementById('doughnutChart');
+            if (doughnutCanvas) {
+                new Chart(doughnutCanvas, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['實現類', '習慣類', '體驗類'],
+                        datasets: [{
+                            data: [10, 6, 3], 
+                            backgroundColor: [
+                                'rgba(251, 191, 36, 0.9)', // Amber
+                                'rgba(52, 211, 153, 0.9)', // Emerald
+                                'rgba(244, 114, 182, 0.9)'  // Pink
+                            ],
+                            borderColor: '#0f172a',
+                            borderWidth: 4,
+                            hoverOffset: 10
+                        }]
+                    },
+                    options: { cutout: '75%', plugins: { legend: { position: 'bottom', labels: { boxWidth: 8, usePointStyle: true, padding: 20, color: '#cbd5e1', font: { family: "'Noto Sans TC'" } } } } }
+                });
+            }
+
+            // --- 4. HTML LEADERBOARD ---
+            const lbContainer = document.getElementById('leaderboardContainer');
+            if (lbContainer) {
+                const leaderboardData = [
+                    { label: '家庭', count: 4, color: 'bg-gradient-to-r from-pink-400 to-rose-500', icon: 'ph-house-line', text: 'text-pink-400' },
+                    { label: '健康', count: 2, color: 'bg-gradient-to-r from-rose-400 to-red-500', icon: 'ph-heartbeat', text: 'text-rose-400' },
+                    { label: '社交', count: 2, color: 'bg-gradient-to-r from-sky-400 to-blue-500', icon: 'ph-users', text: 'text-sky-400' },
+                    { label: '財務', count: 1.5, color: 'bg-gradient-to-r from-emerald-400 to-teal-500', icon: 'ph-coins', text: 'text-emerald-400' },
+                    { label: '學習', count: 1.5, color: 'bg-gradient-to-r from-cyan-400 to-blue-500', icon: 'ph-graduation-cap', text: 'text-cyan-400' },
+                    { label: '心靈', count: 1, color: 'bg-gradient-to-r from-indigo-400 to-purple-500', icon: 'ph-book-open-text', text: 'text-indigo-400' },
+                    { label: '休閒', count: 1, color: 'bg-gradient-to-r from-purple-400 to-violet-500', icon: 'ph-paint-brush-broad', text: 'text-purple-400' },
+                    { label: '事業', count: 1, color: 'bg-gradient-to-r from-amber-400 to-orange-500', icon: 'ph-briefcase', text: 'text-amber-400' },
+                ];
+                
+                const maxCount = 4;
+                
+                leaderboardData.forEach(item => {
+                    const width = (item.count / maxCount) * 100;
+                    const html = `
+                        <div class="flex items-center gap-3 w-full group">
+                            <div class="w-24 flex items-center justify-end gap-2 text-xs text-slate-400 font-bold group-hover:text-white transition">
+                                ${item.label} <i class="ph ${item.icon} text-lg ${item.text}"></i>
+                            </div>
+                            <div class="flex-grow bg-slate-800 h-2.5 rounded-full overflow-hidden border border-white/5">
+                                <div class="${item.color} h-full rounded-full bar-fill shadow-[0_0_10px_rgba(255,255,255,0.2)]" style="width: ${width}%"></div>
+                            </div>
+                            <div class="w-8 text-xs text-white font-mono font-bold text-right">${item.count}</div>
+                        </div>
+                    `;
+                    lbContainer.innerHTML += html;
+                });
+            }
+
+            // Initialize with default view
+            renderGoals();
+        });
+    </script>
+</body>
+</html>
